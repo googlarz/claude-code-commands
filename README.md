@@ -1,6 +1,6 @@
 # Claude Code Slash Commands — Complete Reference
 
-Complete reference of **every** `/` command registered in Claude Code, extracted directly from the v2.1.87 macOS native binary via `strings` + regex on the embedded JS bundle.
+Complete reference of **every** `/` command in Claude Code as of v2.1.92 (April 2026). Extracted from the macOS native binary via `strings` + regex on the embedded JS bundle, then reconciled with the [official changelog](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md) through v2.1.92.
 
 > Not all commands are visible to every user — availability depends on platform, plan, environment, and feature flags. See [Visibility Rules](#visibility-rules) and [Enablement Conditions](#enablement-conditions).
 
@@ -42,7 +42,6 @@ Complete reference of **every** `/` command registered in Claude Code, extracted
 | `/export` | | Export the current conversation to a file or clipboard | `[filename]` |
 | `/exit` | `/quit` | Exit the REPL | |
 | `/btw` | | Ask a quick side question without interrupting the main conversation | `<question>` |
-| `/tag` | | Toggle a searchable tag on the current session | `<tag-name>` |
 
 ### Model & Performance
 
@@ -62,7 +61,6 @@ Complete reference of **every** `/` command registered in Claude Code, extracted
 | `/theme` | | Change the theme | |
 | `/color` | | Set the prompt bar color for this session | `<color\|default>` |
 | `/keybindings` | | Open or create your keybindings configuration file | |
-| `/vim` | | Toggle between Vim and Normal editing modes | |
 | `/terminal-setup` | | Install Shift+Enter / Option+Enter key bindings for newlines | |
 | `/statusline` | | Set up Claude Code's status line UI | |
 | `/permissions` | `/allowed-tools` | Manage allow & deny tool permission rules | |
@@ -78,7 +76,6 @@ Complete reference of **every** `/` command registered in Claude Code, extracted
 | `/commit` | | Create a git commit | |
 | `/commit-push-pr` | | Commit, push, and open a PR | |
 | `/diff` | | View uncommitted changes and per-turn diffs | |
-| `/review` | | Review a pull request | |
 | `/pr-comments` | | Get comments from a GitHub pull request | |
 | `/security-review` | | Complete a security review of the pending changes on the current branch | |
 
@@ -108,6 +105,7 @@ Complete reference of **every** `/` command registered in Claude Code, extracted
 | `/release-notes` | | View release notes | |
 | `/debug` | | Enable debug logging for this session and help diagnose issues | `[issue description]` |
 | `/copy` | | Copy Claude's last response to clipboard | `[N]` |
+| `/powerup` | | Interactive lessons teaching Claude Code features with animated demos | |
 
 ### Integrations & Plugins
 
@@ -188,39 +186,34 @@ These exist in the binary but are marked `isHidden: true` and do not appear in `
 
 | Command | Description | Notes |
 |---------|-------------|-------|
-| `/heapdump` | Dump the JS heap to ~/Desktop | Dev debugging tool |
-| `/output-style` | Change output style | Deprecated since v2.1.73 — use `/config` instead |
+| `/heapdump` | Dump the JS heap to ~/Desktop | Dev debugging / memory diagnostics |
 | `/thinkback-play` | Play the thinkback animation | Companion to `/think-back` |
 | `/bridge-kick` | Inject bridge failure states for manual recovery testing | Internal dev/QA tool |
 
 ---
 
-## Disabled Commands
+## Disabled / Feature-Flagged Commands
 
-Registered in the binary but have `isEnabled: () => false` in v2.1.87. May be enabled in future versions or in specific environments.
+Registered in the binary but gated behind feature flags or `isEnabled: () => false`. May be enabled in specific environments or future versions.
 
-| Command | Description | Notes |
-|---------|-------------|-------|
-| `/ultraplan` | ~10–30 min · Claude Code on the web drafts an advanced plan you can edit and approve | Requires Claude Code on the web account + GitHub repo |
-| `/tag` | Toggle a searchable tag on the current session | `isEnabled: !1` — disabled as of v2.1.87 |
-| `/version` | Print the version this session is running | `isEnabled: !1` — present but disabled |
+| Command | Description | Condition |
+|---------|-------------|-----------|
+| `/ultraplan` | ~10–30 min · Claude Code on the web drafts an advanced plan you can edit and approve | Requires web account + GitHub repo; gated behind feature flag |
+| `/ultrareview` | ~10–20 min · Finds and verifies bugs in your branch. Runs on the web | Gated behind feature flag |
+| `/version` | Print the version this session is running (not what autoupdate downloaded) | `isEnabled: !1` — present but disabled |
 
 ---
 
-## Removed Commands (post-v2.1.87)
+## Removed / Deprecated Commands
 
-According to the [changelog](https://code.claude.com/docs/en/changelog), these commands were removed in versions after v2.1.87:
+Commands that were once available but have been removed or deprecated. Included for completeness.
 
-| Command | Removed In | Replacement |
-|---------|------------|-------------|
-| `/tag` | v2.1.92 | Removed |
-| `/vim` | v2.1.92 | Use `/config` → Editor mode |
-
-### Added After v2.1.87
-
-| Command | Added In | Description |
-|---------|----------|-------------|
-| `/powerup` | v2.1.90 | Interactive lessons teaching Claude Code features with animated demos |
+| Command | Status | Version | Replacement | Original Description |
+|---------|--------|---------|-------------|---------------------|
+| `/tag` | **Removed** | v2.1.92 | None | Toggle a searchable tag on the current session |
+| `/vim` | **Removed** | v2.1.92 | `/config` → Editor mode | Toggle between Vim and Normal editing modes |
+| `/output-style` | **Deprecated** | v2.1.73 | `/config` | Change output style (still in binary as hidden) |
+| `/review` | **Deprecated** | — | Install `code-review` plugin | Review a pull request (moved to plugin) |
 
 ---
 
@@ -360,9 +353,10 @@ Selected commands and the version they were introduced or changed:
 | v2.1.73 | `/output-style` deprecated (replaced by `/config`) |
 | v2.1.75 | `/color` prompt bar color |
 | v2.1.76 | `/effort` model effort level |
-| v2.1.87 | This reference build — 78 commands, 6 bundled skills, 4 hidden, 3 disabled |
-| v2.1.90 | `/powerup` interactive lessons (not in v2.1.87 binary) |
-| v2.1.92 | `/tag` and `/vim` removed |
+| v2.1.87 | Binary extraction baseline |
+| v2.1.90 | `/powerup` interactive lessons added |
+| v2.1.91 | MCP tool result persistence override, `disableSkillShellExecution` setting |
+| v2.1.92 | `/tag` and `/vim` removed; `/cost` per-model breakdown; `/release-notes` interactive version picker; interactive Bedrock setup wizard |
 
 ---
 
@@ -377,6 +371,6 @@ This reference was generated by:
 
 ---
 
-**Binary:** Claude Code v2.1.87 (macOS arm64)
-**Extracted:** 2026-04-04
-**Total:** 78 built-in commands + 6 bundled skills + 4 hidden + 3 disabled = **91 registered commands**
+**Reference version:** Claude Code v2.1.92 (latest as of 2026-04-04)
+**Binary extracted from:** v2.1.87 (macOS arm64), reconciled with changelog through v2.1.92
+**Total:** 76 active built-in commands + 6 bundled skills + 3 hidden + 3 disabled + 4 removed/deprecated = **92 commands documented**

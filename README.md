@@ -135,7 +135,7 @@ Complete reference of **every** `/` command registered in Claude Code, extracted
 | `/extra-usage` | | Configure extra usage to keep working when limits are hit | |
 | `/passes` | | Share a free week of Claude Code with friends and earn extra usage | |
 | `/rate-limit-options` | | Show options when rate limit is reached | |
-| `/feedback` | | Submit feedback about Claude Code | `[report]` |
+| `/feedback` | `/bug` | Submit feedback about Claude Code | `[report]` |
 | `/stickers` | | Order Claude Code stickers | |
 
 ### Remote & Cloud
@@ -257,7 +257,8 @@ Commands can be dynamically disabled based on environment variables, feature fla
 | `/logout` | Disabled if `DISABLE_LOGOUT_COMMAND` env var set |
 | `/doctor` | Disabled if `DISABLE_DOCTOR_COMMAND` env var set |
 | `/compact` | Disabled if `DISABLE_COMPACT` env var set |
-| `/feedback` | Disabled on Bedrock (`CLAUDE_CODE_USE_BEDROCK`) or Vertex (`CLAUDE_CODE_USE_VERTEX`) |
+| `/feedback` | Disabled if `DISABLE_FEEDBACK_COMMAND` env var set, or on Bedrock / Vertex |
+| `/extra-usage` | Disabled if `DISABLE_EXTRA_USAGE_COMMAND` env var set |
 | `/install-github-app` | Disabled if `DISABLE_INSTALL_GITHUB_APP_COMMAND` env var set |
 | `/upgrade` | Disabled if `DISABLE_UPGRADE_COMMAND` env var set or enterprise plan |
 | `/fast` | Requires fast mode capability in current environment |
@@ -271,6 +272,14 @@ Commands can be dynamically disabled based on environment variables, feature fla
 | `/extra-usage` | Requires extra-usage support in current environment |
 | `/privacy-settings` | Pro/Max plan required |
 | `/rate-limit-options` | Only appears when rate-limited |
+| `/init` | `CLAUDE_CODE_NEW_INIT=1` enables interactive setup flow |
+
+### Experimental Feature Flags
+
+| Env Var | Effect |
+|---------|--------|
+| `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` | Enables agent teams feature |
+| `CLAUDE_CODE_NEW_INIT=1` | Makes `/init` run an interactive setup flow instead of default |
 
 ### Visibility Rules
 
@@ -323,6 +332,7 @@ Run `/mcp` to see connected servers and their available prompts.
 |-------|-------------|
 | `/reset`, `/new` | `/clear` |
 | `/continue` | `/resume` |
+| `/bug` | `/feedback` |
 | `/fork` | `/branch` |
 | `/checkpoint` | `/rewind` |
 | `/quit` | `/exit` |

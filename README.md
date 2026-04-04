@@ -1,136 +1,298 @@
-# Claude Code Slash Commands
+# Claude Code Slash Commands — Complete Reference
 
-Complete reference of all `/` commands available in Claude Code, extracted directly from the v2.1.87 binary.
+Complete reference of **every** `/` command registered in Claude Code, extracted directly from the v2.1.87 macOS binary via `strings` + regex on the minified JS bundle inside `app.asar`.
 
-> Not all commands are visible to every user — availability depends on platform, plan, and environment. See [Visibility Rules](#visibility-rules).
+> Not all commands are visible to every user — availability depends on platform, plan, environment, and feature flags. See [Visibility Rules](#visibility-rules) and [Enablement Conditions](#enablement-conditions).
+
+---
+
+## Table of Contents
+
+- [Built-in Commands](#built-in-commands)
+- [Bundled Skills](#bundled-skills)
+- [Hidden / Dev-Only Commands](#hidden--dev-only-commands)
+- [Disabled Commands](#disabled-commands)
+- [Removed Commands](#removed-commands-post-v2187)
+- [Internals](#internals)
+  - [Command Types](#command-types)
+  - [Availability Constraints](#availability-constraints)
+  - [Enablement Conditions](#enablement-conditions)
+  - [Visibility Rules](#visibility-rules)
+- [Extensibility](#extensibility)
+  - [Custom Skills](#custom-skills)
+  - [MCP Server Prompts](#mcp-server-prompts)
+- [All Aliases](#all-aliases)
+- [Version History](#version-history)
+- [Methodology](#methodology)
 
 ---
 
 ## Built-in Commands
 
+### Session & Conversation
+
 | Command | Aliases | Description | Args |
 |---------|---------|-------------|------|
-| `/add-dir` | | Add a new working directory | `<path>` |
-| `/advisor` | | Configure the advisor model | `[<model>\|off]` |
-| `/agents` | | Manage agent configurations | |
-| `/branch` | `/fork` | Create a branch of the current conversation | `[name]` |
-| `/brief` | | Toggle brief-only mode | |
-| `/btw` | | Ask a quick side question without interrupting the main conversation | `<question>` |
-| `/chrome` | | Claude in Chrome (Beta) settings | |
 | `/clear` | `/reset`, `/new` | Clear conversation history and free up context | |
+| `/compact` | | Clear conversation history but keep a summary in context | `[summarization instructions]` |
+| `/branch` | `/fork` | Create a branch of the current conversation at this point | `[name]` |
+| `/resume` | `/continue` | Resume a previous conversation | `[id or search term]` |
+| `/rewind` | `/checkpoint` | Restore the code and/or conversation to a previous point | |
+| `/rename` | | Rename the current conversation | `[name]` |
+| `/export` | | Export the current conversation to a file or clipboard | `[filename]` |
+| `/exit` | `/quit` | Exit the REPL | |
+| `/btw` | | Ask a quick side question without interrupting the main conversation | `<question>` |
+| `/tag` | | Toggle a searchable tag on the current session | `<tag-name>` |
+
+### Model & Performance
+
+| Command | Aliases | Description | Args |
+|---------|---------|-------------|------|
+| `/model` | | Set the AI model for Claude Code (shows current model in description) | `[model]` |
+| `/effort` | | Set effort level for model usage | `[low\|medium\|high\|max\|auto]` |
+| `/fast` | | Toggle fast mode (same model, faster output) | `[on\|off]` |
+| `/advisor` | | Configure the advisor model | `[<model>\|off]` |
+| `/brief` | | Toggle brief-only mode | |
+
+### Configuration & Settings
+
+| Command | Aliases | Description | Args |
+|---------|---------|-------------|------|
+| `/config` | `/settings` | Open config panel | |
+| `/theme` | | Change the theme | |
 | `/color` | | Set the prompt bar color for this session | `<color\|default>` |
+| `/keybindings` | | Open or create your keybindings configuration file | |
+| `/vim` | | Toggle between Vim and Normal editing modes | |
+| `/terminal-setup` | | Install Shift+Enter / Option+Enter key bindings for newlines | |
+| `/statusline` | | Set up Claude Code's status line UI | |
+| `/permissions` | `/allowed-tools` | Manage allow & deny tool permission rules | |
+| `/sandbox` | | Configure sandboxing (description dynamically reflects current state) | |
+| `/memory` | | Edit Claude memory files | |
+| `/hooks` | | View hook configurations for tool events | |
+| `/privacy-settings` | | View and update your privacy settings | |
+
+### Code & Git
+
+| Command | Aliases | Description | Args |
+|---------|---------|-------------|------|
 | `/commit` | | Create a git commit | |
 | `/commit-push-pr` | | Commit, push, and open a PR | |
-| `/compact` | | Clear conversation history but keep a summary in context | `[summarization instructions]` |
-| `/config` | `/settings` | Open config panel | |
-| `/context` | | Visualize current context usage as a colored grid | |
-| `/copy` | | Copy Claude's last response to clipboard | `[N]` |
-| `/cost` | | Show the total cost and duration of the current session | |
-| `/debug` | | Enable debug logging for this session and help diagnose issues | `[issue description]` |
-| `/desktop` | `/app` | Continue the current session in Claude Desktop | |
 | `/diff` | | View uncommitted changes and per-turn diffs | |
-| `/doctor` | | Diagnose and verify your Claude Code installation and settings | |
-| `/effort` | | Set effort level for model usage | `[low\|medium\|high\|max\|auto]` |
-| `/exit` | `/quit` | Exit the REPL | |
-| `/export` | | Export the current conversation to a file or clipboard | `[filename]` |
-| `/extra-usage` | | Configure extra usage to keep working when limits are hit | |
-| `/fast` | | Toggle fast mode (claude.ai / console only) | `[on\|off]` |
-| `/feedback` | | Submit feedback about Claude Code | `[report]` |
+| `/review` | | Review a pull request | |
+| `/pr-comments` | | Get comments from a GitHub pull request | |
+| `/security-review` | | Complete a security review of the pending changes on the current branch | |
+
+### Planning & Tasks
+
+| Command | Aliases | Description | Args |
+|---------|---------|-------------|------|
+| `/plan` | | Enable plan mode or view the current session plan | `[open\|<description>]` |
+| `/ultraplan` | | ~10–30 min · Claude Code on the web drafts an advanced plan you can edit and approve | `<prompt>` |
+| `/ultrareview` | | ~10–20 min · Finds and verifies bugs in your branch. Runs in Claude Code on the web | |
+| `/tasks` | `/bashes` | List and manage background tasks | |
+| `/schedule` | | Create, update, list, or run scheduled remote agents on a cron schedule | |
+
+### Diagnostics & Info
+
+| Command | Aliases | Description | Args |
+|---------|---------|-------------|------|
 | `/help` | | Show help and available commands | |
-| `/hooks` | | View hook configurations for tool events | |
-| `/ide` | | Manage IDE integrations and show status | `[open]` |
-| `/init` | | Initialize a new CLAUDE.md file with codebase documentation | |
-| `/init-verifiers` | | Create verifier skill(s) for automated verification of code changes | |
+| `/status` | | Show Claude Code status (version, model, account, API connectivity, tool statuses) | |
+| `/doctor` | | Diagnose and verify your Claude Code installation and settings | |
+| `/context` | | Visualize current context usage as a colored grid | |
+| `/cost` | | Show the total cost and duration of the current session | |
+| `/usage` | | Show plan usage limits | |
+| `/stats` | | Show your Claude Code usage statistics and activity | |
 | `/insights` | | Generate a report analyzing your Claude Code sessions | |
-| `/install` | | Install Claude Code native build | `[options]` |
+| `/version` | | Print the version this session is running (not what autoupdate downloaded) | |
+| `/release-notes` | | View release notes | |
+| `/debug` | | Enable debug logging for this session and help diagnose issues | `[issue description]` |
+| `/copy` | | Copy Claude's last response to clipboard | `[N]` |
+
+### Integrations & Plugins
+
+| Command | Aliases | Description | Args |
+|---------|---------|-------------|------|
+| `/mcp` | | Manage MCP servers | `[enable\|disable [server-name]]` |
+| `/plugin` | `/plugins`, `/marketplace` | Manage Claude Code plugins | |
+| `/reload-plugins` | | Activate pending plugin changes in the current session | |
+| `/skills` | | List available skills | |
+| `/ide` | | Manage IDE integrations and show status | `[open]` |
+| `/chrome` | | Claude in Chrome (Beta) settings | |
 | `/install-github-app` | | Set up Claude GitHub Actions for a repository | |
 | `/install-slack-app` | | Install the Claude Slack app | |
-| `/keybindings` | | Open or create your keybindings configuration file | |
-| `/login` | | Sign in with your Anthropic account | |
+| `/init` | | Initialize a new CLAUDE.md file with codebase documentation | |
+| `/init-verifiers` | | Create verifier skill(s) for automated verification of code changes | |
+| `/add-dir` | | Add a new working directory | `<path>` |
+
+### Account & Platform
+
+| Command | Aliases | Description | Args |
+|---------|---------|-------------|------|
+| `/login` | | Sign in with your Anthropic account (or switch accounts if already signed in) | |
 | `/logout` | | Sign out from your Anthropic account | |
-| `/loop` | | Run a prompt or slash command on a recurring interval | `[interval] <prompt>` |
-| `/mcp` | | Manage MCP servers | `[enable\|disable [server-name]]` |
-| `/memory` | | Edit Claude memory files | |
-| `/mobile` | `/ios`, `/android` | Show QR code to download the Claude mobile app | |
-| `/model` | | Set the AI model (shows current model in description) | `[model]` |
-| `/passes` | | Share a free week of Claude Code with friends | |
-| `/permissions` | `/allowed-tools` | Manage allow & deny tool permission rules | |
-| `/plan` | | Enable plan mode or view the current session plan | `[open\|<description>]` |
-| `/plugin` | `/plugins`, `/marketplace` | Manage Claude Code plugins | |
-| `/pr-comments` | | Get comments from a GitHub pull request | |
-| `/privacy-settings` | | View and update your privacy settings | |
+| `/upgrade` | | Upgrade to Max for higher rate limits and more Opus | |
+| `/extra-usage` | | Configure extra usage to keep working when limits are hit | |
+| `/passes` | | Share a free week of Claude Code with friends and earn extra usage | |
 | `/rate-limit-options` | | Show options when rate limit is reached | |
-| `/reload-plugins` | | Activate pending plugin changes in the current session | |
-| `/release-notes` | | View release notes | |
+| `/feedback` | | Submit feedback about Claude Code | `[report]` |
+| `/stickers` | | Order Claude Code stickers | |
+
+### Remote & Cloud
+
+| Command | Aliases | Description | Args |
+|---------|---------|-------------|------|
 | `/remote-control` | `/rc` | Connect this terminal for remote-control sessions | `[name]` |
 | `/remote-env` | | Configure the default remote environment for teleport sessions | |
-| `/rename` | | Rename the current conversation | `[name]` |
-| `/resume` | `/continue` | Resume a previous conversation | `[id or search term]` |
-| `/review` | | Review a pull request | |
-| `/rewind` | `/checkpoint` | Restore the code and/or conversation to a previous point | |
-| `/sandbox` | | Configure sandboxing (description reflects current sandbox state) | |
-| `/schedule` | | Create, update, list, or run scheduled remote agents on a cron schedule | |
-| `/security-review` | | Complete a security review of the pending changes on the current branch | |
 | `/session` | `/remote` | Show remote session URL and QR code | |
-| `/skills` | | List available skills | |
-| `/stats` | | Show your Claude Code usage statistics and activity | |
-| `/status` | | Show Claude Code status (version, model, account, API connectivity) | |
-| `/statusline` | | Set up Claude Code's status line UI | |
-| `/stickers` | | Order Claude Code stickers | |
-| `/tag` | | Toggle a searchable tag on the current session | `<tag-name>` |
-| `/tasks` | `/bashes` | List and manage background tasks | |
-| `/terminal-setup` | | Install Shift+Enter / Option+Enter key bindings | |
-| `/theme` | | Change the theme | |
-| `/think-back` | | Your 2025 Claude Code Year in Review | |
-| `/ultraplan` | | Claude Code on the web drafts an advanced plan you can edit and approve | `<prompt>` |
-| `/upgrade` | | Upgrade to Max for higher rate limits and more Opus | |
-| `/usage` | | Show plan usage limits | |
-| `/version` | | Print the version this session is running | |
-| `/vim` | | Toggle between Vim and Normal editing modes | |
-| `/voice` | | Toggle voice mode | |
+| `/desktop` | `/app` | Continue the current session in Claude Desktop | |
+| `/mobile` | `/ios`, `/android` | Show QR code to download the Claude mobile app | |
 | `/web-setup` | | Set up Claude Code on the web (requires connecting your GitHub account) | |
+| `/voice` | | Toggle voice mode | |
+| `/install` | | Install Claude Code native build | `[options]` |
+
+### Seasonal / Promo
+
+| Command | Description |
+|---------|-------------|
+| `/think-back` | Your 2025 Claude Code Year in Review |
 
 ---
 
 ## Bundled Skills
 
-These ship with Claude Code as built-in skills and appear alongside built-in commands when you type `/`.
+These ship with Claude Code as built-in skills (`userInvocable: true`) and appear alongside built-in commands when you type `/`. They run as prompt-based workflows, not native UI.
 
-| Command | Description |
-|---------|-------------|
-| `/batch <instruction>` | Research and plan a large-scale change, then execute it in parallel across 5–30 isolated worktrees. Each agent runs tests and opens a PR. Requires a git repo. |
-| `/claude-api` | Load Claude API and Agent SDK reference for your project's language. Also auto-activates when your code imports `anthropic` / `@anthropic-ai/sdk`. |
-| `/debug [description]` | Enable debug logging and analyze the session debug log. |
-| `/loop [interval] <prompt>` | Run a prompt or slash command on a recurring interval (e.g. `/loop 5m /foo`, defaults to 10m). |
-| `/simplify [focus]` | Review recently changed files for reuse, quality, and efficiency issues, then fix them. Spawns three review agents in parallel. |
+| Command | Args | Description | Added |
+|---------|------|-------------|-------|
+| `/batch` | `<instruction>` | Research and plan a large-scale change, then execute it in parallel across 5–30 isolated worktree agents. Each agent runs tests and opens a PR. Requires a git repo. | v2.1.63 |
+| `/claude-api` | | Load Claude API and Agent SDK reference for your project's language (Python, TS, Java, Go, Ruby, C#, PHP, cURL). Auto-activates when code imports `anthropic` / `@anthropic-ai/sdk` / `claude_agent_sdk`. | v2.1.69 |
+| `/debug` | `[description]` | Enable debug logging and analyze the session debug log. | |
+| `/loop` | `[interval] <prompt>` | Run a prompt or slash command on a recurring interval (e.g. `/loop 5m /foo`, defaults to 10m). Useful for polling deployments or babysitting PRs. | v2.1.71 |
+| `/schedule` | `[description]` | Create, update, list, or run scheduled remote agents (triggers) that execute on a cron schedule. | |
+| `/simplify` | `[focus]` | Review recently changed files for reuse, quality, and efficiency issues, then fix them. Spawns three review agents in parallel. Pass text to focus on specific concerns. | v2.1.63 |
+
+### Non-User-Invocable Skills
+
+These skills exist but are only triggered automatically by Claude, not via `/` commands:
+
+| Skill | Description |
+|-------|-------------|
+| `keybindings-help` | Auto-triggered when user asks about keyboard shortcuts, rebinding keys, or chord bindings |
 
 ---
 
 ## Hidden / Dev-Only Commands
 
-These exist in the binary but are not shown in `/help`.
+These exist in the binary but are marked `isHidden: true` and do not appear in `/help`. They may be removed without notice.
 
-| Command | Description |
-|---------|-------------|
-| `/heapdump` | Dump the JS heap to ~/Desktop |
-| `/output-style` | Deprecated — use `/config` to change output style |
-| `/thinkback-play` | Play the thinkback animation |
+| Command | Description | Notes |
+|---------|-------------|-------|
+| `/heapdump` | Dump the JS heap to ~/Desktop | Dev debugging tool |
+| `/output-style` | Change output style | Deprecated since v2.1.73 — use `/config` instead |
+| `/thinkback-play` | Play the thinkback animation | Companion to `/think-back` |
+| `/bridge-kick` | Inject bridge failure states for manual recovery testing | Internal dev/QA tool |
 
 ---
 
 ## Disabled Commands
 
-Registered in the binary but `isEnabled: false` in v2.1.87.
+Registered in the binary but have `isEnabled: () => false` in v2.1.87. May be enabled in future versions or in specific environments.
 
-| Command | Description |
-|---------|-------------|
-| `/ultraplan` | ~10–30 min · Claude Code on the web drafts an advanced plan you can edit and approve |
+| Command | Description | Notes |
+|---------|-------------|-------|
+| `/ultraplan` | ~10–30 min · Claude Code on the web drafts an advanced plan you can edit and approve | Requires Claude Code on the web account + GitHub repo |
+| `/tag` | Toggle a searchable tag on the current session | `isEnabled: !1` — disabled as of v2.1.87 |
+| `/version` | Print the version this session is running | `isEnabled: !1` — present but disabled |
 
 ---
 
-## Custom Skills
+## Removed Commands (post-v2.1.87)
 
-Any skill file becomes a slash command:
+According to the [changelog](https://code.claude.com/docs/en/changelog), these commands were removed in versions after v2.1.87:
+
+| Command | Removed In | Replacement |
+|---------|------------|-------------|
+| `/tag` | v2.1.92 | Removed |
+| `/vim` | v2.1.92 | Use `/config` → Editor mode |
+
+### Added After v2.1.87
+
+| Command | Added In | Description |
+|---------|----------|-------------|
+| `/powerup` | v2.1.90 | Interactive lessons teaching Claude Code features with animated demos |
+
+---
+
+## Internals
+
+### Command Types
+
+Every command is registered with a `type` that determines how it renders and executes:
+
+| Type | Behavior | Examples |
+|------|----------|----------|
+| `local-jsx` | Renders a React (JSX) component in the terminal UI | `/config`, `/model`, `/theme`, `/agents` |
+| `local` | Executes a plain function, no JSX UI | `/clear`, `/compact`, `/cost`, `/vim` |
+| `prompt` | Injects a system prompt and delegates to the LLM | `/commit`, `/init`, `/review`, `/insights` |
+| `skill` | Runs a `SKILL.md`-based workflow with optional subagents | `/batch`, `/simplify`, `/loop` |
+
+### Availability Constraints
+
+Some commands are restricted to specific Claude Code environments:
+
+| Environment | Commands |
+|-------------|----------|
+| `claude-ai` only | `/chrome`, `/desktop`, `/install-slack-app`, `/upgrade`, `/usage`, `/voice`, `/web-setup` |
+| `claude-ai` + `console` | `/fast`, `/install-github-app` |
+| All environments | Everything else |
+
+### Enablement Conditions
+
+Commands can be dynamically disabled based on environment variables, feature flags, or account state:
+
+| Command | Condition |
+|---------|-----------|
+| `/login` | Disabled if `DISABLE_LOGIN_COMMAND` env var set |
+| `/logout` | Disabled if `DISABLE_LOGOUT_COMMAND` env var set |
+| `/doctor` | Disabled if `DISABLE_DOCTOR_COMMAND` env var set |
+| `/compact` | Disabled if `DISABLE_COMPACT` env var set |
+| `/feedback` | Disabled on Bedrock (`CLAUDE_CODE_USE_BEDROCK`) or Vertex (`CLAUDE_CODE_USE_VERTEX`) |
+| `/install-github-app` | Disabled if `DISABLE_INSTALL_GITHUB_APP_COMMAND` env var set |
+| `/upgrade` | Disabled if `DISABLE_UPGRADE_COMMAND` env var set or enterprise plan |
+| `/fast` | Requires fast mode capability in current environment |
+| `/voice` | Requires voice capability in current environment |
+| `/keybindings` | Requires shell integration support |
+| `/brief` | Gated behind `enable_slash_command` feature flag |
+| `/think-back` | Gated behind `tengu_thinkback` feature flag |
+| `/web-setup` | Gated behind `tengu_cobalt_lantern` feature flag |
+| `/remote-env` | Requires remote sessions feature + `allow_remote_sessions` flag |
+| `/session` | Requires remote session to be active |
+| `/extra-usage` | Requires extra-usage support in current environment |
+| `/privacy-settings` | Pro/Max plan required |
+| `/rate-limit-options` | Only appears when rate-limited |
+
+### Visibility Rules
+
+Commands can be hidden from the `/help` list even when enabled:
+
+| Condition | Affected Commands |
+|-----------|-------------------|
+| macOS / Windows only | `/desktop` |
+| Pro / Max plan only | `/upgrade`, `/privacy-settings`, `/extra-usage` |
+| Terminal natively supports keybindings | `/terminal-setup` is hidden |
+| `claude.ai` or `console` environment only | `/fast` |
+| Remote-control feature active | `/session` visible |
+| Account eligible for passes + has cache | `/passes` visible |
+| Always hidden (dev tools) | `/heapdump`, `/output-style`, `/thinkback-play`, `/bridge-kick` |
+
+---
+
+## Extensibility
+
+### Custom Skills
+
+Any `SKILL.md` file at these locations becomes a slash command:
 
 | Location | Scope |
 |----------|-------|
@@ -141,30 +303,17 @@ Any skill file becomes a slash command:
 
 A skill at `.claude/skills/explain-code/SKILL.md` becomes `/explain-code`.
 
----
+**Skill frontmatter fields:** `name`, `description`, `disable-model-invocation`, `allowed-tools`, `effort`, `context`, and more. See [official skill docs](https://code.claude.com/docs/en/slash-commands).
 
-## MCP Server Prompts
+### MCP Server Prompts
 
-MCP servers can expose prompts as commands:
+MCP servers can expose prompts that appear as commands:
 
 ```
 /mcp__<server-name>__<prompt-name>
 ```
 
 Run `/mcp` to see connected servers and their available prompts.
-
----
-
-## Visibility Rules
-
-| Condition | Affected Commands |
-|-----------|-------------------|
-| macOS / Windows only | `/desktop` |
-| Pro / Max plan only | `/upgrade`, `/privacy-settings`, `/extra-usage`, `/passes` |
-| Terminal lacks native keybinding support | `/terminal-setup` (hidden otherwise) |
-| claude.ai or console environment only | `/fast` |
-| Remote-control feature enabled | `/session` |
-| Account eligible for passes | `/passes` |
 
 ---
 
@@ -188,6 +337,36 @@ Run `/mcp` to see connected servers and their available prompts.
 
 ---
 
-**Version:** Claude Code v2.1.87
+## Version History
+
+Selected commands and the version they were introduced or changed:
+
+| Version | Change |
+|---------|--------|
+| v2.1.59 | `/copy` interactive code block picker, `/memory` auto-memory management |
+| v2.1.63 | `/batch` and `/simplify` bundled skills |
+| v2.1.69 | `/claude-api` skill, `/reload-plugins` |
+| v2.1.71 | `/loop` skill |
+| v2.1.73 | `/output-style` deprecated (replaced by `/config`) |
+| v2.1.75 | `/color` prompt bar color |
+| v2.1.76 | `/effort` model effort level |
+| v2.1.87 | This reference build — 78 commands, 6 bundled skills, 4 hidden, 3 disabled |
+| v2.1.90 | `/powerup` interactive lessons (not in v2.1.87 binary) |
+| v2.1.92 | `/tag` and `/vim` removed |
+
+---
+
+## Methodology
+
+This reference was generated by:
+
+1. **Binary extraction** — running `strings` on the native Mach-O binary at `/Applications/Claude.app` and the Electron `app.asar` bundle
+2. **Regex matching** — finding all `type:"local-jsx"`, `type:"local"`, `type:"prompt"` registrations with their `name`, `description`, `aliases`, `argumentHint`, `isHidden`, `isEnabled`, and `availability` fields
+3. **Changelog cross-reference** — checking [code.claude.com/docs/en/changelog](https://code.claude.com/docs/en/changelog) for version history
+4. **Official docs verification** — confirming against [code.claude.com/docs/en/commands](https://code.claude.com/docs/en/commands) and [code.claude.com/docs/en/slash-commands](https://code.claude.com/docs/en/slash-commands)
+
+---
+
+**Binary:** Claude Code v2.1.87 (macOS arm64)
 **Extracted:** 2026-04-04
-**Method:** Binary analysis of `/Applications/Claude.app` + `claude-code/2.1.87` macOS build
+**Total:** 78 built-in commands + 6 bundled skills + 4 hidden + 3 disabled = **91 registered commands**
